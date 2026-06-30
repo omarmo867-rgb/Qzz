@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أوردراتي">
+<title>أوردراتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e3050;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --soft: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    direction: rtl;
+  }
+  /* HEADER */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, #111827, #0a0f1e);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-size: 20px; font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .btn-add {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff; border: none; border-radius: 10px;
+    padding: 8px 16px; font-weight: 700; font-size: 14px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-back {
+    background: transparent; color: var(--soft);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 14px; font-size: 13px;
+    cursor: pointer; font-family: inherit;
+  }
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1e3a5f; color: #93c5fd;
+    padding: 10px 24px; border-radius: 20px;
+    font-weight: 700; font-size: 14px; z-index: 999;
+    box-shadow: 0 4px 24px #0008; border: 1px solid var(--accent);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  /* PAGE */
+  .page { padding: 16px 14px 80px; display: none; }
+  .page.active { display: block; }
+  /* SEARCH */
+  .search-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); padding: 11px 14px;
+    font-size: 14px; outline: none; font-family: inherit; margin-bottom: 16px;
+  }
+  /* GRAND BOX */
+  .grand-box {
+    background: linear-gradient(135deg, var(--surface), #0f2240);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 20px;
+  }
+  .grand-title { font-size: 13px; color: var(--soft); display: block; margin-bottom: 10px; }
+  .grand-row { display: flex; justify-content: space-around; }
+  .pill { text-align: center; }
+  .pill-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .pill-val { font-weight: 800; font-size: 15px; }
+  /* EMPTY */
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-icon { font-size: 56px; }
+  .empty-text { font-size: 18px; font-weight: 700; margin-top: 12px; color: var(--soft); }
+  .empty-hint { font-size: 13px; margin-top: 6px; }
+  /* CITY */
+  .city-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 4px; color: #7dd3fc; font-weight: 700; font-size: 14px;
+    border-bottom: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .city-count {
+    background: #1e3a5f; color: #93c5fd;
+    border-radius: 20px; padding: 2px 10px; font-size: 12px;
+  }
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .client-name { font-weight: 800; font-size: 16px; }
+  .source-badge {
+    border-radius: 8px; padding: 2px 10px; font-size: 11px; font-weight: 700;
+  }
+  .source-whats { background: #064e3b; color: #34d399; }
+  .source-insta { background: #4a1d96; color: #c4b5fd; }
+  .card-addr { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .card-bottom { display: flex; justify-content: space-between; align-items: center; }
+  .order-count { font-size: 12px; color: var(--soft); }
+  .profit-badge { background: #064e3b; color: #34d399; border-radius: 8px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  /* FORM */
+  .form-title { font-weight: 900; font-size: 18px; margin-bottom: 20px; color: #93c5fd; }
+  .label { display: block; font-size: 12px; color: var(--soft); margin-bottom: 5px; margin-top: 14px; font-weight: 600; }
+  .segment-row { display: flex; gap: 8px; }
+  .segment {
+    flex: 1; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-weight: 700; font-size: 14px;
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .segment.active { border: 2px solid var(--accent); background: #1e3a5f; color: #93c5fd; }
+  .form-select, .form-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); padding: 11px 12px;
+    font-size: 14px; outline: none; font-family: inherit;
+  }
+  .orders-header { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; padding-right: 4px; }
+  .oh-label { font-size: 12px; color: var(--soft); }
+  .order-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .order-row .form-input { margin: 0; }
+  .del-row-btn {
+    width: 28px; height: 28px; background: #450a0a; color: #f87171;
+    border: none; border-radius: 7px; cursor: pointer; font-size: 12px; flex-shrink: 0;
+  }
+  .add-row-btn {
+    background: transparent; border: 1px dashed var(--border); color: var(--muted);
+    width: 100%; padding: 9px; border-radius: 10px; margin-top: 6px;
+    cursor: pointer; font-size: 13px; font-family: inherit;
+  }
+  .live-totals {
+    background: #0f2240; border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-top: 16px;
+  }
+  .live-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+  .live-row.total-line { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+  .save-btn {
+    width: 100%; background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; border: none; border-radius: 12px; padding: 14px;
+    font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 20px; font-family: inherit;
+  }
+  /* DETAIL */
+  .detail-header {
+    background: var(--surface); border-radius: 16px; padding: 20px;
+    margin-bottom: 16px; text-align: center; border: 1px solid var(--border);
+  }
+  .detail-name { margin: 8px 0 4px; font-size: 24px; font-weight: 900; }
+  .detail-city { color: #7dd3fc; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .detail-addr { color: var(--muted); font-size: 13px; }
+  .section-title { font-weight: 800; font-size: 14px; color: var(--soft); margin-bottom: 8px; }
+  .order-table { background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 16px; }
+  .table-head { display: flex; padding: 10px 14px; background: #0f2240; font-size: 12px; color: var(--soft); font-weight: 700; }
+  .table-row { display: flex; padding: 10px 14px; font-size: 14px; border-top: 1px solid var(--border); }
+  .table-row.even { background: var(--surface); }
+  .table-row.odd { background: #162032; }
+  .totals-box { background: #0f2240; border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+  .total-line { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 10px; color: #cbd5e1; }
+  .total-line.big { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
+  .action-row { display: flex; gap: 10px; }
+  .edit-btn {
+    flex: 1; background: #1e3a5f; color: #93c5fd;
+    border: 1px solid var(--accent); border-radius: 12px; padding: 14px;
+    font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .delete-btn {
+    flex: 1; background: #450a0a; color: #f87171;
+    border: 1px solid #7f1d1d; border-radius: 12px; padding: 14px;
+    font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .btn-export {
+    background: #064e3b; color: #34d399; border: 1px solid #065f46;
+    border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 13px;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-import {
+    background: #1e3a5f; color: #93c5fd; border: 1px solid #1e40af;
+    border-radius: 10px; padding: 7px 12px; font-weight: 700; font-size: 13px;
+    cursor: pointer; font-family: inherit;
+  }
+  .header-btns { display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <span class="logo">📦 أوردراتي</span>
+  <div class="header-btns">
+    <button class="btn-export" onclick="exportData()">📤</button>
+    <button class="btn-import" onclick="document.getElementById('import-input').click()">📥</button>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn-add" id="headerBtn" onclick="openNew()">+ عميل جديد</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LIST PAGE -->
+<div class="page active" id="page-list">
+  <input class="search-input" placeholder="🔍 ابحث باسم أو مدينة..." oninput="renderList(this.value)" dir="rtl">
+  <div id="grand-box"></div>
+  <div id="list-content"></div>
+</div>
+
+<!-- FORM PAGE -->
+<div class="page" id="page-form">
+  <div class="form-title" id="form-title">➕ عميل جديد</div>
+
+  <label class="label">المصدر</label>
+  <div class="segment-row">
+    <button class="segment active" id="seg-whats" onclick="setSource('واتس')">💬 واتساب</button>
+    <button class="segment" id="seg-insta" onclick="setSource('انستا')">📸 إنستاجرام</button>
+  </div>
+
+  <label class="label">المدينة *</label>
+  <select class="form-select" id="f-city" dir="rtl">
+    <option value="">اختار المدينة...</option>
+    <option>بورسعيد</option><option>القاهرة</option><option>الإسكندرية</option>
+    <option>الإسماعيلية</option><option>السويس</option><option>المنصورة</option>
+    <option>طنطا</option><option>أسيوط</option><option>أسوان</option>
+    <option>الأقصر</option><option>دمياط</option><option>الزقازيق</option>
+    <option>شرم الشيخ</option><option>الغردقة</option><option>أخرى</option>
+  </select>
+
+  <label class="label">اسم العميل *</label>
+  <input class="form-input" id="f-name" placeholder="مثال: محمد أحمد" dir="rtl">
+
+  <label class="label">العنوان</label>
+  <input class="form-input" id="f-address" placeholder="مثال: شارع النصر، عمارة 5" dir="rtl">
+
+  <label class="label">الأوردرات *</label>
+  <div class="orders-header">
+    <span class="oh-label" style="flex:3;text-align:right">المنتج</span>
+    <span class="oh-label" style="flex:1;text-align:center">بيع</span>
+    <span class="oh-label" style="flex:1;text-align:center">جملة</span>
+    <span style="width:28px"></span>
+  </div>
+  <div id="orders-container"></div>
+  <button class="add-row-btn" onclick="addOrderRow()">+ أضف منتج</button>
+
+  <div class="live-totals" id="live-totals" style="display:none">
+    <div class="live-row"><span>إجمالي سعر البيع:</span><span id="lt-retail" style="color:#3b82f6;font-weight:700"></span></div>
+    <div class="live-row"><span>إجمالي سعر الجملة:</span><span id="lt-wholesale" style="color:#8b5cf6;font-weight:700"></span></div>
+    <div class="live-row total-line"><span style="font-weight:700">المكسب:</span><span id="lt-profit" style="color:#10b981;font-weight:800;font-size:16px"></span></div>
+  </div>
+
+  <button class="save-btn" onclick="saveForm()">✅ إضافة العميل</button>
+</div>
+
+<!-- DETAIL PAGE -->
+<div class="page" id="page-detail">
+  <div id="detail-content"></div>
+</div>
+
+<script>
+let clients = JSON.parse(localStorage.getItem('ordrati_clients') || '[]');
+let editId = null;
+let detailId = null;
+let formSource = 'واتس';
+let orderRows = [];
+
+function save() { localStorage.setItem('ordrati_clients', JSON.stringify(clients)); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const btn = document.getElementById('headerBtn');
+  if (name === 'list') { btn.textContent = '+ عميل جديد'; btn.onclick = openNew; }
+  else { btn.textContent = '← رجوع'; btn.onclick = () => showPage('list'); }
+  window.scrollTo(0, 0);
+}
+
+// ── TOTALS ──
+function calcTotals(orders) {
+  let r = 0, w = 0;
+  orders.forEach(o => { r += parseFloat(o.retail)||0; w += parseFloat(o.wholesale)||0; });
+  return { retail: r, wholesale: w, profit: r - w };
+}
+
+// ── LIST ──
+function renderList(search = '') {
+  const filtered = clients.filter(c =>
+    c.name.includes(search) || c.city.includes(search) || c.address.includes(search)
+  );
+
+  // grand totals
+  let gr = 0, gw = 0;
+  clients.forEach(c => { const t = calcTotals(c.orders); gr += t.retail; gw += t.wholesale; });
+  const gp = gr - gw;
+  const gb = document.getElementById('grand-box');
+  if (clients.length > 0) {
+    gb.innerHTML = `
+      <div class="grand-box">
+        <span class="grand-title">📊 الإجمالي الكلي</span>
+        <div class="grand-row">
+          <div class="pill"><div class="pill-label">إجمالي بيع</div><div class="pill-val" style="color:#3b82f6">${gr.toFixed(0)} ج</div></div>
+          <div class="pill"><div class="pill-label">إجمالي جملة</div><div class="pill-val" style="color:#8b5cf6">${gw.toFixed(0)} ج</div></div>
+          <div class="pill"><div class="pill-label">المكسب</div><div class="pill-val" style="color:#10b981">${gp.toFixed(0)} ج</div></div>
+        </div>
+      </div>`;
+  } else { gb.innerHTML = ''; }
+
+  const lc = document.getElementById('list-content');
+  if (clients.length === 0) {
+    lc.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">لا يوجد أوردرات بعد</div><div class="empty-hint">اضغط "+ عميل جديد" لإضافة أول أوردر</div></div>`;
+    return;
+  }
+
+  // group by city
+  const byCity = {};
+  filtered.forEach(c => { if (!byCity[c.city]) byCity[c.city] = []; byCity[c.city].push(c); });
+
+  let html = '';
+  for (const [city, list] of Object.entries(byCity)) {
+    html += `<div class="city-header"><span>📍 ${city}</span><span class="city-count">${list.length} عميل</span></div>`;
+    list.forEach(c => {
+      const t = calcTotals(c.orders);
+      const src = c.source === 'واتس' ? 'source-whats' : 'source-insta';
+      html += `<div class="card" onclick="openDetail('${c.id}')">
+        <div class="card-top">
+          <span class="client-name">${c.name}</span>
+          <span class="source-badge ${src}">${c.source}</span>
+        </div>
+        <div class="card-addr">${c.address || '—'}</div>
+        <div class="card-bottom">
+          <span class="order-count">${c.orders.length} أوردر</span>
+          <span class="profit-badge">مكسب: ${t.profit.toFixed(0)} ج</span>
+        </div>
+      </div>`;
+    });
+  }
+  if (!filtered.length) html = '<div style="text-align:center;color:var(--muted);padding:40px">لا توجد نتائج</div>';
+  lc.innerHTML = html;
+}
+
+// ── FORM ──
+function openNew() {
+  editId = null; formSource = 'واتس'; orderRows = [];
+  document.getElementById('form-title').textContent = '➕ عميل جديد';
+  document.getElementById('f-city').value = '';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-address').value = '';
+  document.querySelector('.save-btn').textContent = '✅ إضافة العميل';
+  setSource('واتس');
+  addOrderRow();
+  showPage('form');
+}
+
+function openEdit(id) {
+  const c = clients.find(x => x.id === id);
+  editId = id; formSource = c.source; orderRows = [];
+  document.getElementById('form-title').textContent = '✏️ تعديل عميل';
+  document.getElementById('f-city').value = c.city;
+  document.getElementById('f-name').value = c.name;
+  document.getElementById('f-address').value = c.address;
+  document.querySelector('.save-btn').textContent = '💾 حفظ التعديلات';
+  setSource(c.source);
+  document.getElementById('orders-container').innerHTML = '';
+  c.orders.forEach(o => addOrderRow(o));
+  showPage('form');
+}
+
+function setSource(src) {
+  formSource = src;
+  document.getElementById('seg-whats').classList.toggle('active', src === 'واتس');
+  document.getElementById('seg-insta').classList.toggle('active', src === 'انستا');
+}
+
+function addOrderRow(data = {}) {
+  const id = genId();
+  orderRows.push(id);
+  const div = document.createElement('div');
+  div.className = 'order-row'; div.id = 'row-' + id;
+  div.innerHTML = `
+    <input class="form-input" style="flex:3;font-size:13px" placeholder="اسم المنتج" dir="rtl"
+      value="${data.product||''}" oninput="updateLiveTotals()">
+    <input class="form-input" style="flex:1;text-align:center;font-size:13px" placeholder="0" type="number"
+      value="${data.retail||''}" oninput="updateLiveTotals()">
+    <input class="form-input" style="flex:1;text-align:center;font-size:13px" placeholder="0" type="number"
+      value="${data.wholesale||''}" oninput="updateLiveTotals()">
+    <button class="del-row-btn" onclick="removeOrderRow('${id}')">✕</button>`;
+  document.getElementById('orders-container').appendChild(div);
+  updateLiveTotals();
+}
+
+function removeOrderRow(id) {
+  if (orderRows.length <= 1) return;
+  document.getElementById('row-' + id).remove();
+  orderRows = orderRows.filter(r => r !== id);
+  updateLiveTotals();
+}
+
+function getOrdersFromForm() {
+  const rows = document.querySelectorAll('#orders-container .order-row');
+  return Array.from(rows).map(r => {
+    const inputs = r.querySelectorAll('input');
+    return { product: inputs[0].value.trim(), retail: inputs[1].value, wholesale: inputs[2].value };
+  }).filter(o => o.product);
+}
+
+function updateLiveTotals() {
+  const orders = Array.from(document.querySelectorAll('#orders-container .order-row')).map(r => {
+    const inputs = r.querySelectorAll('input');
+    return { retail: inputs[1].value, wholesale: inputs[2].value };
+  });
+  const t = calcTotals(orders);
+  const lt = document.getElementById('live-totals');
+  if (t.retail > 0 || t.wholesale > 0) {
+    lt.style.display = 'block';
+    document.getElementById('lt-retail').textContent = t.retail.toFixed(0) + ' ج';
+    document.getElementById('lt-wholesale').textContent = t.wholesale.toFixed(0) + ' ج';
+    document.getElementById('lt-profit').textContent = t.profit.toFixed(0) + ' ج';
+  } else { lt.style.display = 'none'; }
+}
+
+function saveForm() {
+  const name = document.getElementById('f-name').value.trim();
+  const city = document.getElementById('f-city').value;
+  const address = document.getElementById('f-address').value.trim();
+  const orders = getOrdersFromForm();
+  if (!name) { showToast('اكتب اسم العميل'); return; }
+  if (!city) { showToast('اختار المدينة'); return; }
+  if (!orders.length) { showToast('اكتب أوردر واحد على الأقل'); return; }
+  const obj = { id: editId || genId(), name, city, address, source: formSource, orders };
+  if (editId) { clients = clients.map(c => c.id === editId ? obj : c); showToast('✅ تم التعديل'); }
+  else { clients.unshift(obj); showToast('✅ تم الحفظ'); }
+  save(); renderList(); showPage('list');
+}
+
+// ── DETAIL ──
+function openDetail(id) {
+  detailId = id;
+  renderDetail();
+  showPage('detail');
+}
+
+function renderDetail() {
+  const c = clients.find(x => x.id === detailId);
+  if (!c) return;
+  const t = calcTotals(c.orders);
+  const src = c.source === 'واتس' ? 'source-whats' : 'source-insta';
+  let rows = '';
+  c.orders.forEach((o, i) => {
+    rows += `<div class="table-row ${i%2===0?'even':'odd'}">
+      <span style="flex:3">${o.product}</span>
+      <span style="flex:1;text-align:center;color:#3b82f6">${o.retail||'—'}</span>
+      <span style="flex:1;text-align:center;color:#8b5cf6">${o.wholesale||'—'}</span>
+    </div>`;
+  });
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <span class="source-badge ${src}">${c.source}</span>
+      <h2 class="detail-name">${c.name}</h2>
+      <div class="detail-city">📍 ${c.city}</div>
+      ${c.address ? `<div class="detail-addr">🏠 ${c.address}</div>` : ''}
+    </div>
+    <div class="section-title">الأوردرات</div>
+    <div class="order-table">
+      <div class="table-head">
+        <span style="flex:3">المنتج</span>
+        <span style="flex:1;text-align:center">بيع</span>
+        <span style="flex:1;text-align:center">جملة</span>
+      </div>
+      ${rows}
+    </div>
+    <div class="totals-box">
+      <div class="total-line"><span>إجمالي سعر البيع</span><span style="color:#3b82f6;font-weight:700">${t.retail.toFixed(0)} ج</span></div>
+      <div class="total-line"><span>إجمالي سعر الجملة</span><span style="color:#8b5cf6;font-weight:700">${t.wholesale.toFixed(0)} ج</span></div>
+      <div class="total-line big"><span style="font-weight:700;font-size:15px">المكسب</span><span style="color:#10b981;font-weight:800;font-size:18px">${t.profit.toFixed(0)} ج</span></div>
+    </div>
+    <div class="action-row">
+      <button class="edit-btn" onclick="openEdit('${c.id}')">✏️ تعديل</button>
+      <button class="delete-btn" onclick="deleteClient('${c.id}')">🗑️ حذف</button>
+    </div>`;
+}
+
+function deleteClient(id) {
+  clients = clients.filter(c => c.id !== id);
+  save(); renderList(); showPage('list'); showToast('🗑️ تم الحذف');
+}
+
+// ── EXPORT / IMPORT ──
+function exportData() {
+  if (!clients.length) { showToast('مفيش بيانات للتصدير'); return; }
+  const json = JSON.stringify(clients, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ordrati_backup.json'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ تم التصدير');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error();
+      clients = data;
+      save(); renderList();
+      showToast('✅ تم الاستيراد بنجاح');
+    } catch { showToast('❌ ملف غلط'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// init
+renderList();
+</script>
+</body>
+</html>
